@@ -1,0 +1,30 @@
+### GET : obtener todos los celulares
+GET http://localhost:3002/celulares
+
+### POST: crear un nuevo celular
+POST http://localhost:3002/celulares
+Content-Type: application/json
+
+{
+    "marca": "ASD",
+    "modelo": "ASD",
+    "precio": "ASD",
+    "foto": "ASD",
+    "descripcion": "ASD"
+}
+
+### GET : obtener un celular por su ID
+GET http://localhost:3002/celulares/2
+
+### PUT: actualizar un celular por su ID
+PUT http://localhost:3002/celulares/16
+Content-Type: application/json
+
+{
+    "marca": "Iphone",
+    "modelo": "Pro MAX",
+    "precio": "8049",
+    "foto": "Iphone15ProMax.jpg",
+    "descripcion": "Gama Alta"
+}
+

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>CRUD Celulares</title>
+
+    <!-- BOOTSTRAP -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- BOOTSTRAP ICONS -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <style>
+      body {
+        background: #0f172a;
+        color: white;
+        min-height: 100vh;
+      }
+
+      .titulo {
+        font-weight: bold;
+        font-size: 3rem;
+      }
+
+      .glass {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+      }
+
+      .card-phone {
+        transition: 0.3s;
+        overflow: hidden;
+      }
+
+      .card-phone:hover {
+        transform: translateY(-5px);
+      }
+
+      .phone-img {
+        height: 250px;
+        object-fit: cover;
+      }
+
+      .price {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #38bdf8;
+      }
+
+      .form-control {
+        background: rgba(255, 255, 255, 0.05);
+        border: none;
+        color: white;
+      }
+
+      .form-control:focus {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        box-shadow: none;
+      }
+
+      .form-control::placeholder {
+        color: #cbd5e1;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container py-5">
+      <!-- TITULO -->
+      <div class="text-center mb-5">
+        <h1 class="titulo">📱 CRUD CELULARES</h1>
+
+        <p class="text-secondary">Frontend conectado a Express + MySQL</p>
+      </div>
+
+      <!-- FORMULARIO -->
+      <div class="glass p-4 mb-5">
+        <h3 class="mb-4">Agregar celular</h3>
+
+        <form id="formulario">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <input
+                type="text"
+                id="marca"
+                class="form-control"
+                placeholder="Marca"
+                required
+              />
+            </div>
+
+            <div class="col-md-6">
+              <input
+                type="text"
+                id="modelo"
+                class="form-control"
+                placeholder="Modelo"
+                required
+              />
+            </div>
+
+            <div class="col-md-6">
+              <input
+                type="number"
+                id="precio"
+                class="form-control"
+                placeholder="Precio"
+                required
+              />
+            </div>
+
+            <div class="col-md-6">
+              <input
+                type="text"
+                id="foto"
+                class="form-control"
+                placeholder="URL imagen"
+                required
+              />
+            </div>
+
+            <div class="col-12">
+              <textarea
+                id="descripcion"
+                class="form-control"
+                placeholder="Descripción"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <div class="col-12">
+              <button class="btn btn-primary w-100 py-3">
+                <i class="bi bi-plus-circle"></i>
+                Guardar celular
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- GRID CELULARES -->
+      <div class="row g-4" id="contenedorCelulares"></div>
+    </div>
+
+    <script>
+      const formulario = document.getElementById("formulario");
+
+      const contenedor = document.getElementById("contenedorCelulares");
+
+      // =========================================
+      // OBTENER CELULARES
+      // =========================================
+      async function obtenerCelulares() {
+        const response = await fetch("/celulares");
+
+        const celulares = await response.json();
+
+        contenedor.innerHTML = "";
+
+        celulares.forEach((celular) => {
+          contenedor.innerHTML += `
+          
+          <div class="col-md-6 col-lg-4">
+
+            <div class="glass card-phone h-100">
+
+              <img
+                src="${celular.foto}"
+                class="w-100 phone-img"
+              />
+
+              <div class="p-4">
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                  <h3 class="m-0">
+                    ${celular.marca}
+                  </h3>
+
+                  <span class="badge bg-primary">
+                    ${celular.modelo}
+                  </span>
+
+                </div>
+
+                <p class="text-secondary">
+                  ${celular.descripcion}
+                </p>
+
+                <div class="price mb-4">
+                  $${celular.precio}
+                </div>
+
+                <div class="d-flex gap-2">
+
+                  <button
+                    class="btn btn-danger w-100"
+                    onclick="eliminarCelular(${celular.idcelular})"
+                  >
+                    <i class="bi bi-trash"></i>
+                    Eliminar
+                  </button>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          `;
+        });
+      }
+
+      // =========================================
+      // AGREGAR CELULAR
+      // =========================================
+      formulario.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const nuevoCelular = {
+          marca: document.getElementById("marca").value,
+
+          modelo: document.getElementById("modelo").value,
+
+          precio: document.getElementById("precio").value,
+
+          foto: document.getElementById("foto").value,
+
+          descripcion: document.getElementById("descripcion").value,
+        };
+
+        await fetch("/celulares", {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          body: JSON.stringify(nuevoCelular),
+        });
+
+        formulario.reset();
+
+        obtenerCelulares();
+      });
+
+      // =========================================
+      // ELIMINAR
+      // =========================================
+      async function eliminarCelular(id) {
+        await fetch(`/celulares/${id}`, {
+          method: "DELETE",
+        });
+
+        obtenerCelulares();
+      }
+
+      obtenerCelulares();
+    </script>
+  </body>
+</html>

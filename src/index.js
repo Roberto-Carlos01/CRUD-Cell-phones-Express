@@ -1,11 +1,16 @@
 //importamos express y todos los modulos necesarios
 const express = require("express");
 const mysql = require("mysql2/promise");
+const path = require("path");
 
 //creamos una instancia de express
 const app = express();
 //activamos json para que el servidor pueda interpretar los datos del cliente
 app.use(express.json());
+
+//Inyectamos las vistas
+app.use(express.static(path.join(__dirname, "views")));
+
 //configuramos el puerto
 const PORT = 3002;
 const HOST = "localhost";
@@ -53,6 +58,89 @@ async function testConnection() {
 
 // Ejecutamos la prueba
 testConnection();
+
+//RUTAS PARA EL CRUD
+app.get("/celulares", async (req, res) => {
+  try {
+    const [phones] = await conection.query("SELECT * FROM celular");
+    res.json(phones);
+  } catch (error) {
+    console.error("Error al renderizar la página:", error);
+    res.status(500).json({ menssage: "Error al obtener los celulares" });
+  }
+});
+app.get("/celulares/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const [phone] = await conection.query(
+      "SELECT * FROM celular WHERE idCelular = ?",
+      [id],
+    );
+    res.json(phone);
+  } catch (error) {
+    console.error("Error al buscar celular por id:", error);
+    res.status(500).json({ menssage: "Error al obtener un celular por id" });
+  }
+});
+
+app.post("/celulares", async (req, res) => {
+  try {
+    const { marca, modelo, precio, foto, descripcion } = req.body;
+    const [result] = await conection.query(
+      "INSERT INTO celular (marca , modelo, precio, foto , descripcion) VALUES (?,?,?,?,?)",
+      [marca, modelo, precio, foto, descripcion],
+    );
+    console.log(result);
+    res.json({
+      mesage: "Celular agregado correctamente",
+      id: result.insertId,
+    });
+  } catch (error) {
+    console.error("Error al agregar un nuevo celular:", error);
+    res.status(500).json({ menssage: "Error al agregar el celular" });
+  }
+});
+app.put("/celulares/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const { marca, modelo, precio, foto, descripcion } = req.body;
+    const [result] = await conection.query(
+      `
+      UPDATE celular
+      SET
+        marca = ?,
+        modelo = ?,
+        precio = ?,
+        foto = ?,
+        descripcion = ?
+      WHERE idcelular = ?
+      `,
+      [marca, modelo, precio, foto, descripcion, id],
+    );
+    res.json({ mesage: "Celular actualizado correctamente" });
+  } catch (error) {
+    console.error("Error al actualizar el celuar: ", error);
+    res.status(500).json({
+      mensaje: "Error al actualizar",
+    });
+  }
+});
+
+app.delete("/celulares/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const [result] = await conection.query(
+      "DELETE FROM celular WHERE idcelular = ?",
+      [id],
+    );
+    res.json({ mesage: "Celular eliminado correctamente" });
+  } catch (error) {
+    console.error("Error al eliminar un celular: ", error);
+    res.status(500).json({
+      mesage: "Error al eliminar el celular",
+    });
+  }
+});
 
 // CREAMOS EL SERVIDOR
 app.listen(PORT, () => {
